@@ -1,0 +1,2065 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kogni-żyćko — Retrospektywa projektu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Nunito:wght@600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --canvas: #faf5e0;
+        --surface: #ffffff;
+        --rose: #ec1763;
+        --lime: #cdd629;
+        --aqua: #ceeaee;
+        --sky: #5568af;
+        --blush: #f8c9dd;
+        --sunset: #f37826;
+        --ink: #1a1a1a;
+        --ink-mid: #3a3a2a;
+        --ink-soft: #5a5a4a;
+        --ink-muted: #9a9a8a;
+        --paper: #fdfbf4;
+        --shadow-s: 2px 2px 0 #1a1a1a;
+        --shadow-m: 4px 4px 0 #1a1a1a;
+        --shadow-l: 6px 6px 0 #1a1a1a;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background-color: var(--canvas);
+        background-image: radial-gradient(
+          circle,
+          rgba(45, 43, 62, 0.08) 2px,
+          transparent 2.5px
+        );
+        background-size: 28px 28px;
+        color: var(--ink);
+        font-family: "Nunito", sans-serif;
+        font-weight: 600;
+        -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
+      }
+
+      .display {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+      }
+      .mono {
+        font-family: "Space Mono", monospace;
+      }
+
+      /* === LAYOUT === */
+      .page {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 3rem 1.5rem 6rem;
+      }
+
+      /* === HERO === */
+      .hero {
+        text-align: center;
+        padding: 3rem 2rem 2.5rem;
+        background: var(--ink);
+        border: 3px solid var(--ink);
+        box-shadow: var(--shadow-l);
+        margin-bottom: 3rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: repeating-linear-gradient(
+          -55deg,
+          transparent 0 18px,
+          rgba(255, 255, 255, 0.04) 18px 20px
+        );
+      }
+      .hero-label {
+        font-family: "Space Mono", monospace;
+        font-size: 0.65rem;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: var(--lime);
+        margin-bottom: 1rem;
+        display: block;
+      }
+      .hero-title {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: clamp(2.5rem, 8vw, 4.5rem);
+        letter-spacing: -0.04em;
+        line-height: 1;
+        color: var(--canvas);
+      }
+      .hero-title span {
+        color: var(--rose);
+      }
+      .hero-sub {
+        font-family: "Space Mono", monospace;
+        font-size: 0.75rem;
+        color: var(--aqua);
+        margin-top: 1.2rem;
+        line-height: 1.8;
+      }
+      .hero-meta {
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+        margin-top: 2rem;
+      }
+      .meta-pill {
+        font-family: "Space Mono", monospace;
+        font-size: 0.65rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        border: 1.5px solid rgba(255, 255, 255, 0.25);
+        color: rgba(250, 245, 224, 0.7);
+        padding: 0.3rem 0.75rem;
+      }
+
+      /* === NAV CHIPS === */
+      .nav-bar {
+        display: flex;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+        margin-bottom: 2.5rem;
+      }
+      .nav-chip {
+        font-family: "Space Mono", monospace;
+        font-size: 0.65rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 0.35rem 0.8rem;
+        border: 2px solid var(--ink);
+        background: var(--surface);
+        box-shadow: var(--shadow-s);
+        cursor: pointer;
+        text-decoration: none;
+        color: var(--ink);
+        transition:
+          transform 0.1s,
+          box-shadow 0.1s;
+      }
+      .nav-chip:hover {
+        transform: translate(-1px, -1px);
+        box-shadow: 3px 3px 0 var(--ink);
+      }
+      .nav-chip.rose {
+        background: var(--rose);
+        color: var(--canvas);
+      }
+      .nav-chip.lime {
+        background: var(--lime);
+        color: var(--ink);
+      }
+      .nav-chip.sky {
+        background: var(--sky);
+        color: var(--canvas);
+      }
+      .nav-chip.aqua {
+        background: var(--aqua);
+        color: var(--ink);
+      }
+      .nav-chip.sunset {
+        background: var(--sunset);
+        color: var(--canvas);
+      }
+
+      /* === SECTION HEADER === */
+      .section {
+        margin-bottom: 3.5rem;
+        scroll-margin-top: 1.5rem;
+      }
+      .section-head {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+      .section-num {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 4rem;
+        line-height: 1;
+        color: rgba(26, 26, 26, 0.1);
+        flex-shrink: 0;
+        margin-top: -0.5rem;
+      }
+      .section-title {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 1.6rem;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+      }
+      .section-title .accent {
+        color: var(--rose);
+      }
+      .section-desc {
+        font-size: 0.85rem;
+        color: var(--ink-soft);
+        margin-top: 0.3rem;
+        line-height: 1.6;
+      }
+
+      /* === TABLE === */
+      .plan-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 2px solid var(--ink);
+        box-shadow: var(--shadow-m);
+        background: var(--paper);
+        font-size: 0.8rem;
+      }
+      .plan-table th {
+        font-family: "Space Mono", monospace;
+        font-size: 0.6rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        background: var(--ink);
+        color: var(--canvas);
+        padding: 0.6rem 0.9rem;
+        text-align: left;
+        border-right: 1px solid rgba(255, 255, 255, 0.15);
+      }
+      .plan-table td {
+        padding: 0.65rem 0.9rem;
+        border-bottom: 1px solid #ddd9cc;
+        border-right: 1px solid #ddd9cc;
+        line-height: 1.45;
+        vertical-align: top;
+      }
+      .plan-table tr:last-child td {
+        border-bottom: none;
+      }
+      .plan-table tr.extra {
+        background: rgba(205, 214, 41, 0.08);
+      }
+      .badge {
+        display: inline-block;
+        font-family: "Space Mono", monospace;
+        font-size: 0.6rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 0.2rem 0.5rem;
+        border: 1.5px solid var(--ink);
+        white-space: nowrap;
+      }
+      .badge.p0 {
+        background: var(--rose);
+        color: var(--canvas);
+      }
+      .badge.p1 {
+        background: var(--sunset);
+        color: var(--canvas);
+      }
+      .badge.p2 {
+        background: var(--sky);
+        color: var(--canvas);
+      }
+      .badge.p3 {
+        background: var(--ink-soft);
+        color: var(--canvas);
+      }
+      .badge.extra {
+        background: var(--lime);
+        color: var(--ink);
+      }
+
+      .status {
+        font-size: 1.1rem;
+      }
+
+      /* === CARD GRID === */
+      .card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 1.2rem;
+      }
+      .card {
+        background: var(--paper);
+        border: 2px solid var(--ink);
+        box-shadow: var(--shadow-m);
+        padding: 1.2rem 1.3rem 1.3rem;
+        position: relative;
+      }
+      .card-icon {
+        width: 2.5rem;
+        height: 2.5rem;
+        border: 2px solid var(--ink);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        margin-bottom: 0.8rem;
+      }
+      .card-icon.lime {
+        background: var(--lime);
+      }
+      .card-icon.rose {
+        background: var(--rose);
+      }
+      .card-icon.sunset {
+        background: var(--sunset);
+      }
+      .card-icon.sky {
+        background: var(--sky);
+      }
+      .card-icon.aqua {
+        background: var(--aqua);
+      }
+      .card h3 {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 0.95rem;
+        letter-spacing: -0.01em;
+        margin-bottom: 0.5rem;
+        line-height: 1.25;
+      }
+      .card p {
+        font-size: 0.8rem;
+        color: var(--ink-mid);
+        line-height: 1.6;
+      }
+      .card-tag {
+        position: absolute;
+        top: 0.75rem;
+        right: 0.75rem;
+        font-family: "Space Mono", monospace;
+        font-size: 0.55rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        padding: 0.2rem 0.45rem;
+        border: 1.5px solid currentColor;
+      }
+      .card-tag.udalo {
+        color: #22a053;
+        border-color: #22a053;
+      }
+      .card-tag.nieudalo {
+        color: var(--rose);
+        border-color: var(--rose);
+      }
+
+      /* === HIGHLIGHT BLOCK === */
+      .highlight {
+        border-left: 4px solid var(--lime);
+        background: rgba(205, 214, 41, 0.08);
+        padding: 1rem 1.2rem;
+        margin: 1.5rem 0;
+        font-size: 0.85rem;
+        line-height: 1.65;
+        border: 2px solid var(--ink);
+        box-shadow: var(--shadow-s);
+        position: relative;
+      }
+      .highlight::before {
+        content: attr(data-label);
+        font-family: "Space Mono", monospace;
+        font-size: 0.6rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--ink-muted);
+        display: block;
+        margin-bottom: 0.5rem;
+      }
+
+      /* === PERSON CARDS === */
+      .person-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 1.2rem;
+      }
+      .person-card {
+        border: 2px solid var(--ink);
+        box-shadow: var(--shadow-m);
+        overflow: hidden;
+      }
+      .person-header {
+        padding: 0.8rem 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        border-bottom: 2px solid var(--ink);
+      }
+      .person-avatar {
+        width: 2.8rem;
+        height: 2.8rem;
+        border: 2px solid var(--ink);
+        border-radius: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+      }
+      .person-name {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 1rem;
+        letter-spacing: -0.01em;
+      }
+      .person-body {
+        padding: 1rem 1.1rem;
+        background: var(--paper);
+        font-size: 0.8rem;
+        line-height: 1.65;
+        color: var(--ink-mid);
+      }
+      .person-body strong {
+        color: var(--ink);
+        font-weight: 700;
+      }
+
+      /* === LAYER BOXES === */
+      .layer-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      .layer {
+        border: 2px solid var(--ink);
+        border-bottom: none;
+        padding: 1.2rem 1.4rem;
+        position: relative;
+      }
+      .layer:last-child {
+        border-bottom: 2px solid var(--ink);
+      }
+      .layer-label {
+        font-family: "Space Mono", monospace;
+        font-size: 0.6rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        margin-bottom: 0.5rem;
+      }
+      .layer h3 {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 1.05rem;
+        margin-bottom: 0.6rem;
+        letter-spacing: -0.01em;
+      }
+      .layer p {
+        font-size: 0.82rem;
+        line-height: 1.65;
+        color: var(--ink-mid);
+      }
+      .layer.strategic {
+        background: rgba(236, 23, 99, 0.06);
+      }
+      .layer.tactical {
+        background: rgba(85, 104, 175, 0.06);
+      }
+      .layer.operational {
+        background: rgba(205, 214, 41, 0.08);
+      }
+      .layer-arrow {
+        position: absolute;
+        right: 1.4rem;
+        bottom: -1.1rem;
+        font-size: 1.4rem;
+        line-height: 1;
+        z-index: 1;
+        background: var(--canvas);
+        padding: 0 0.2rem;
+      }
+
+      /* === LESSONS === */
+      .lesson-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      .lesson {
+        display: grid;
+        grid-template-columns: 3rem 1fr;
+        border: 2px solid var(--ink);
+        border-bottom: none;
+      }
+      .lesson:last-child {
+        border-bottom: 2px solid var(--ink);
+      }
+      .lesson-num {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 1.4rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-right: 2px solid var(--ink);
+        background: var(--ink);
+        color: var(--canvas);
+      }
+      .lesson-body {
+        padding: 1rem 1.2rem;
+        background: var(--paper);
+      }
+      .lesson-body strong {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 0.9rem;
+        display: block;
+        margin-bottom: 0.3rem;
+        letter-spacing: -0.01em;
+      }
+      .lesson-body p {
+        font-size: 0.8rem;
+        color: var(--ink-mid);
+        line-height: 1.6;
+      }
+      .lesson:nth-child(odd) .lesson-num {
+        background: var(--rose);
+      }
+      .lesson:nth-child(even) .lesson-num {
+        background: var(--sky);
+      }
+
+      /* === STAT SUMMARY === */
+      .stat-row {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 2rem;
+      }
+      .stat-box {
+        border: 2px solid var(--ink);
+        box-shadow: var(--shadow-s);
+        padding: 0.9rem 1.2rem;
+        background: var(--paper);
+        flex: 1;
+        min-width: 120px;
+        text-align: center;
+      }
+      .stat-box .val {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 2rem;
+        letter-spacing: -0.03em;
+        display: block;
+        line-height: 1;
+      }
+      .stat-box .val.lime {
+        color: #22a053;
+      }
+      .stat-box .val.rose {
+        color: var(--rose);
+      }
+      .stat-box .val.warn {
+        color: var(--sunset);
+      }
+      .stat-box .lbl {
+        font-family: "Space Mono", monospace;
+        font-size: 0.6rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ink-muted);
+        margin-top: 0.4rem;
+        display: block;
+      }
+
+      /* === DIVIDER === */
+      .divider {
+        height: 3px;
+        background: var(--ink);
+        margin: 3rem 0;
+        position: relative;
+      }
+      .divider::after {
+        content: "◆";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        background: var(--canvas);
+        padding: 0 0.8rem;
+        font-size: 0.7rem;
+        color: var(--ink);
+      }
+
+      /* === FOOTER === */
+      .footer {
+        text-align: center;
+        padding: 2rem;
+        border-top: 2px solid var(--ink);
+        margin-top: 4rem;
+      }
+      .footer p {
+        font-family: "Space Mono", monospace;
+        font-size: 0.65rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--ink-muted);
+        line-height: 2;
+      }
+      .footer .brand {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 1.5rem;
+        color: var(--ink);
+        display: block;
+        margin-bottom: 0.5rem;
+        letter-spacing: -0.03em;
+      }
+
+      /* === STAMP === */
+      .stamp-wrap {
+        position: relative;
+        display: inline-block;
+      }
+      .stamp {
+        position: absolute;
+        top: -0.8rem;
+        right: -1.5rem;
+        rotate: 12deg;
+        border: 2.5px solid rgba(236, 23, 99, 0.6);
+        padding: 0.3rem 0.7rem;
+        font-family: "Space Mono", monospace;
+        font-size: 0.6rem;
+        font-weight: 700;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: rgba(236, 23, 99, 0.6);
+        pointer-events: none;
+        white-space: nowrap;
+      }
+
+      /* === PULL QUOTE === */
+      .pull-quote {
+        background: var(--ink);
+        color: var(--canvas);
+        padding: 2rem 2.5rem;
+        border: 3px solid var(--ink);
+        box-shadow: var(--shadow-l);
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .pull-quote::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: repeating-linear-gradient(
+          -55deg,
+          transparent 0 18px,
+          rgba(255, 255, 255, 0.03) 18px 20px
+        );
+      }
+      .pull-quote-inner {
+        position: relative;
+      }
+      .pull-quote-label {
+        font-family: "Space Mono", monospace;
+        font-size: 0.6rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--rose);
+        display: block;
+        margin-bottom: 1rem;
+      }
+      .pull-quote q {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: clamp(1.15rem, 3.5vw, 1.7rem);
+        letter-spacing: -0.025em;
+        line-height: 1.3;
+        font-style: normal;
+        quotes: none;
+        display: block;
+      }
+      .pull-quote-sub {
+        font-family: "Space Mono", monospace;
+        font-size: 0.72rem;
+        color: rgba(250, 245, 224, 0.55);
+        margin-top: 1.1rem;
+        line-height: 1.7;
+      }
+
+      /* === CHAOS VIZ === */
+      .contrast-viz {
+        display: grid;
+        grid-template-columns: 1fr 2.5rem 1fr;
+        gap: 0.5rem;
+        align-items: center;
+        margin-bottom: 2rem;
+      }
+      .viz-panel {
+        border: 2px solid var(--ink);
+        box-shadow: var(--shadow-m);
+        padding: 1.2rem 1.2rem 1rem;
+        background: var(--paper);
+        overflow: hidden;
+      }
+      .viz-panel-label {
+        font-family: "Space Mono", monospace;
+        font-size: 0.6rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        margin-bottom: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+      .chaos-field {
+        position: relative;
+        height: 230px;
+      }
+      .chaos-card {
+        position: absolute;
+        font-family: "Space Mono", monospace;
+        font-size: 0.62rem;
+        font-weight: 700;
+        padding: 0.3rem 0.6rem;
+        border: 2px solid var(--ink);
+        white-space: nowrap;
+        line-height: 1.3;
+      }
+      .chaos-note {
+        font-family: "Space Mono", monospace;
+        font-size: 0.62rem;
+        color: var(--rose);
+        margin-top: 0.7rem;
+        line-height: 1.6;
+        border-top: 1px dashed var(--rose);
+        padding-top: 0.5rem;
+      }
+      .viz-vs {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 0.85rem;
+        color: var(--ink-muted);
+        text-align: center;
+        writing-mode: vertical-lr;
+        letter-spacing: 0.1em;
+      }
+      .foundation-stack {
+        display: flex;
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: 0.35rem;
+        padding: 0.5rem 0 0.8rem;
+        height: 230px;
+        justify-content: flex-end;
+      }
+      .stack-block {
+        border: 2px solid var(--ink);
+        font-family: "Space Mono", monospace;
+        font-size: 0.62rem;
+        font-weight: 700;
+        text-align: center;
+        padding: 0.45rem 0.6rem;
+        line-height: 1.35;
+      }
+      .stack-arrow {
+        font-family: "Space Mono", monospace;
+        font-size: 0.62rem;
+        color: #22a053;
+        margin-top: 0.7rem;
+        line-height: 1.6;
+        border-top: 1px dashed #22a053;
+        padding-top: 0.5rem;
+      }
+
+      /* === TIMELINE === */
+      .timeline {
+        display: flex;
+        align-items: stretch;
+        margin-top: 2rem;
+      }
+      .tl-step {
+        flex: 1;
+        padding: 0.9rem 0.9rem 1rem;
+        border: 2px solid var(--ink);
+        border-right: none;
+        background: var(--paper);
+        position: relative;
+      }
+      .tl-step:last-child {
+        border-right: 2px solid var(--ink);
+      }
+      .tl-step::after {
+        content: "→";
+        position: absolute;
+        right: -0.85rem;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 0.9rem;
+        color: var(--ink-muted);
+        z-index: 1;
+        background: var(--canvas);
+        padding: 0 1px;
+        line-height: 1;
+      }
+      .tl-step:last-child::after {
+        display: none;
+      }
+      .tl-period {
+        font-family: "Space Mono", monospace;
+        font-size: 0.55rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ink-muted);
+        display: block;
+        margin-bottom: 0.4rem;
+      }
+      .tl-title {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 0.75rem;
+        letter-spacing: -0.01em;
+        margin-bottom: 0.35rem;
+        line-height: 1.2;
+      }
+      .tl-desc {
+        font-family: "Space Mono", monospace;
+        font-size: 0.6rem;
+        color: var(--ink-mid);
+        line-height: 1.5;
+      }
+      .tl-step.tl-bad {
+        background: rgba(236, 23, 99, 0.05);
+      }
+      .tl-step.tl-warn {
+        background: rgba(243, 120, 38, 0.06);
+      }
+
+      /* === RESPONSIVE === */
+      @media (max-width: 600px) {
+        .card-grid {
+          grid-template-columns: 1fr;
+        }
+        .person-grid {
+          grid-template-columns: 1fr;
+        }
+        .stat-row {
+          gap: 0.6rem;
+        }
+        .plan-table {
+          font-size: 0.72rem;
+        }
+        .plan-table th,
+        .plan-table td {
+          padding: 0.5rem 0.6rem;
+        }
+        .contrast-viz {
+          grid-template-columns: 1fr;
+        }
+        .viz-vs {
+          writing-mode: horizontal-tb;
+          text-align: center;
+          padding: 0.5rem 0;
+        }
+        .timeline {
+          flex-direction: column;
+        }
+        .tl-step {
+          border-right: 2px solid var(--ink);
+          border-bottom: none;
+        }
+        .tl-step:last-child {
+          border-bottom: 2px solid var(--ink);
+        }
+        .tl-step::after {
+          content: "↓";
+          right: auto;
+          left: 50%;
+          top: auto;
+          bottom: -0.85rem;
+          transform: translateX(-50%);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <!-- ===== HERO ===== -->
+      <div class="hero">
+        <span class="hero-label"
+          >Dokument wewnętrzny · Neurogame v2 · maj 2026</span
+        >
+        <h1 class="hero-title">Kogni<span>-żyćko</span><br />Retrospektywa</h1>
+        <p class="hero-sub">
+          Edukacyjna gra narracyjna o neuroanatomii i psychologii<br />
+          Przegląd projektu — co zaplanowaliśmy, co zrobiliśmy, czego się
+          nauczyliśmy
+        </p>
+        <div class="hero-meta">
+          <span class="meta-pill"
+            >Piotr · Karolina · Mateusz · Kamil · Kornelia</span
+          >
+          <span class="meta-pill">React + Vite · GitHub Pages</span>
+          <span class="meta-pill">marzec – maj 2026</span>
+        </div>
+      </div>
+
+      <!-- NAV -->
+      <nav class="nav-bar" aria-label="Sekcje dokumentu">
+        <a class="nav-chip" href="#plan">Plan vs. realizacja</a>
+        <a class="nav-chip lime" href="#udalo">Co się udało</a>
+        <a class="nav-chip rose" href="#nieudalo">Co się nie udało</a>
+        <a class="nav-chip sunset" href="#fundament">Diagnoza: chaos</a>
+        <a class="nav-chip sky" href="#opinie">Opinie zespołu</a>
+        <a class="nav-chip" href="#analiza">Analiza przyczyn</a>
+        <a class="nav-chip aqua" href="#wnioski">Wnioski</a>
+      </nav>
+
+      <!-- ===== SKRÓT LICZBOWY ===== -->
+      <div class="stat-row">
+        <div class="stat-box">
+          <span class="val lime">7</span>
+          <span class="lbl">funkcji zrealizowanych</span>
+        </div>
+        <div class="stat-box">
+          <span class="val rose">5</span>
+          <span class="lbl">funkcji porzuconych</span>
+        </div>
+        <div class="stat-box">
+          <span class="val warn">2</span>
+          <span class="lbl">częściowo / odrzucone</span>
+        </div>
+        <div class="stat-box">
+          <span class="val">50+</span>
+          <span class="lbl">flag śledz. decyzji</span>
+        </div>
+        <div class="stat-box">
+          <span class="val">5</span>
+          <span class="lbl">osób w zespole</span>
+        </div>
+      </div>
+
+      <!-- ===== SEKCJA 1 — PLAN VS REALIZACJA ===== -->
+      <section class="section" id="plan">
+        <div class="section-head">
+          <span class="section-num">01</span>
+          <div>
+            <h2 class="section-title">
+              Pierwotne założenia<br />a
+              <span class="accent">stan realizacji</span>
+            </h2>
+            <p class="section-desc">
+              Dokument z marca 2026 definiował funkcje w czterech poziomach
+              priorytetu (P0–P4).<br />Poniżej zestawienie planu z
+              rzeczywistością.
+            </p>
+          </div>
+        </div>
+
+        <div style="overflow-x: auto">
+          <table class="plan-table">
+            <thead>
+              <tr>
+                <th style="width: 44%">Funkcja</th>
+                <th style="width: 8%">Prio</th>
+                <th style="width: 8%">Status</th>
+                <th>Uwagi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Karty decyzji jako ludzkie wybory (nie karty struktur)</td>
+                <td><span class="badge p0">P0</span></td>
+                <td class="status">✅</td>
+                <td>Zgodnie z planem — gracz wybiera decyzję, nie strukturę</td>
+              </tr>
+              <tr>
+                <td>System statystyk Wielkiej Piątki (5 wymiarów)</td>
+                <td><span class="badge p0">P0</span></td>
+                <td class="status">✅</td>
+                <td>
+                  W pełni działający, z animowanym paskiem zmian
+                  (zielony/czerwony)
+                </td>
+              </tr>
+              <tr>
+                <td>Nowy wzór śmierci (odchylenie od balansu)</td>
+                <td><span class="badge p0">P0</span></td>
+                <td class="status">❌</td>
+                <td>Pomysł porzucony w całości</td>
+              </tr>
+              <tr>
+                <td>Animacja flip ujawniająca strukturę mózgu po wyborze</td>
+                <td><span class="badge p0">P0</span></td>
+                <td class="status">❌</td>
+                <td>Brak implementacji — struktura ujawniana statycznie</td>
+              </tr>
+              <tr>
+                <td>Dominująca struktura z komentarzem per tura</td>
+                <td><span class="badge p1">P1</span></td>
+                <td class="status">⚠️</td>
+                <td>
+                  Struktura śledzona i wyświetlana; komentarz tylko na ekranach
+                  podsumowania er
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  Dojrzewanie Kory Przedczołowej (mnożnik wiekowy 0–25 lat)
+                </td>
+                <td><span class="badge p1">P1</span></td>
+                <td class="status">❌</td>
+                <td>Brak implementacji</td>
+              </tr>
+              <tr>
+                <td>Głosy struktur komentujące każde wydarzenie (2–3 głosy)</td>
+                <td><span class="badge p2">P2</span></td>
+                <td class="status">✅</td>
+                <td>
+                  Charaktery struktur i klimat dobrze spromptowane;
+                  zaimplementowane poprawnie
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  Efekty cienia (statystyka &gt; 80 → negatywne konsekwencje)
+                </td>
+                <td><span class="badge p3">P3</span></td>
+                <td class="status">❌</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>Ton narracji zależny od dominującej struktury</td>
+                <td><span class="badge p3">P3</span></td>
+                <td class="status">✅</td>
+                <td>
+                  Zaimplementowane w
+                  <code
+                    style="
+                      font-family:
+                        Space Mono,
+                        monospace;
+                      font-size: 0.78em;
+                    "
+                    >eraNarrative.ts</code
+                  >
+                  — 3-zdaniowa narracja oparta na Big5 i ścieżce flag
+                </td>
+              </tr>
+              <tr>
+                <td>AI-generowane głosy (Claude / GPT)</td>
+                <td><span class="badge p3">P3</span></td>
+                <td class="status">⚠️</td>
+                <td>
+                  Odrzucone i zastąpione generowaniem podsumowań er i ekranu
+                  końcowego; jakość wymaga dalszego promptowania
+                </td>
+              </tr>
+              <tr class="extra">
+                <td>
+                  <strong>POZA PLANEM:</strong> Ekrany przejścia między erami (3
+                  ery, tła graficzne)
+                </td>
+                <td><span class="badge extra">Bonus</span></td>
+                <td class="status">✅</td>
+                <td>
+                  <code
+                    style="
+                      font-family:
+                        Space Mono,
+                        monospace;
+                      font-size: 0.78em;
+                    "
+                    >EraScreen</code
+                  >
+                  z narracyjnym raportem mózgowym i listą wyborów gracza
+                </td>
+              </tr>
+              <tr class="extra">
+                <td>
+                  <strong>POZA PLANEM:</strong> Ekran końcowy — dokument
+                  kostnicy
+                </td>
+                <td><span class="badge extra">Bonus</span></td>
+                <td class="status">✅</td>
+                <td>
+                  "Protokół Sekcji Zwłok ZMS" — wyróżniający element estetyczny
+                  projektu
+                </td>
+              </tr>
+              <tr class="extra">
+                <td>
+                  <strong>POZA PLANEM:</strong> System flag śledzący decyzje
+                  gracza
+                </td>
+                <td><span class="badge extra">Bonus</span></td>
+                <td class="status">✅</td>
+                <td>
+                  Ponad 50 flag; personalizacja narracji końcowej w kilku
+                  wariantach ścieżki życia
+                </td>
+              </tr>
+              <tr class="extra">
+                <td>
+                  <strong>POZA PLANEM:</strong> Archetypy startowe z prologiem
+                </td>
+                <td><span class="badge extra">Bonus</span></td>
+                <td class="status">✅</td>
+                <td>Trójkrokowy flow: Zasady → Losowanie archetypu → Prolog</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="divider"></div>
+
+      <!-- ===== SEKCJA 2 — CO SIĘ UDAŁO ===== -->
+      <section class="section" id="udalo">
+        <div class="section-head">
+          <span class="section-num">02</span>
+          <div>
+            <h2 class="section-title">
+              Co się <span class="accent" style="color: #22a053">udało</span>
+            </h2>
+            <p class="section-desc">
+              Trzy obszary, w których projekt przekroczył oczekiwania lub
+              zrealizował założenia.
+            </p>
+          </div>
+        </div>
+
+        <div
+          class="highlight"
+          data-label="Najważniejszy wynik"
+          style="
+            background: rgba(34, 160, 83, 0.07);
+            border-color: #22a053;
+            border-left: 4px solid #22a053;
+          "
+        >
+          Core game loop działa end-to-end. Gracz przechodzi przez pełny cykl:
+          wylosowanie wydarzenia → 3 karty decyzji → wybór → efekty na Wielkiej
+          Piątce i strukturach → przejście do kolejnej ery lub ekran końcowy.
+          <strong>Gra jest grywalna i deployowalna na GitHub Pages.</strong>
+        </div>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="card-tag udalo">Mechanika</span>
+            <div class="card-icon lime">🧠</div>
+            <h3>System Wielkiej Piątki</h3>
+            <p>
+              5 statystyk (N, E, O, A, C) zmienia się w odpowiedzi na decyzje.
+              Pasek statystyk wyświetla animowane podświetlenie przy zmianach —
+              zielony wzrost, czerwony spadek. Dominująca struktura mózgu
+              konsekwentnie śledzona.
+            </p>
+          </div>
+          <div class="card">
+            <span class="card-tag udalo">Innowacja</span>
+            <div class="card-icon lime">🚩</div>
+            <h3>System flag — kluczowa innowacja</h3>
+            <p>
+              Ponad 50 flag śledzących decyzje gracza umożliwia generowanie
+              spersonalizowanej narracji końcowej w kilku wariantach ścieżek
+              życia: medycznej, agresywnej, neutralnej, rodzinnej i innych.
+            </p>
+          </div>
+          <div class="card">
+            <span class="card-tag udalo">Estetyka</span>
+            <div class="card-icon lime">📋</div>
+            <h3>Ekran końcowy — kostnica</h3>
+            <p>
+              "Zakład Medycyny Sądowej — Protokół Sekcji Zwłok" to najbardziej
+              wyróżniający element projektu. Dokument z pieczęcią "Zgon
+              potwierdzony", cynicznym epitafium i profilem psychologicznym
+              pośmiertnym.
+            </p>
+          </div>
+          <div class="card">
+            <span class="card-tag udalo">Narracja</span>
+            <div class="card-icon lime">📖</div>
+            <h3>Ekrany podsumowania er</h3>
+            <p>
+              <code
+                style="
+                  font-family:
+                    Space Mono,
+                    monospace;
+                  font-size: 0.85em;
+                "
+                >EraScreen</code
+              >
+              z narracyjnym raportem mózgowym buduje spójność między mechaniką a
+              nauką. Gracz widzi, jak jego decyzje przekształcają się w
+              charakterystykę psychologiczną.
+            </p>
+          </div>
+          <div class="card">
+            <span class="card-tag udalo">Ton</span>
+            <div class="card-icon lime">😏</div>
+            <h3>Cyniczny ton narracyjny</h3>
+            <p>
+              Śmieszne, ironiczne opisy narracyjne — zarówno kart, jak i
+              narracji erowych — były pozytywnie oceniane przez wszystkich
+              członków zespołu i testerów zewnętrznych.
+            </p>
+          </div>
+          <div class="card">
+            <span class="card-tag udalo">Deployment</span>
+            <div class="card-icon lime">🌐</div>
+            <h3>Statyczna aplikacja, zero backendu</h3>
+            <p>
+              Gra działa jako statyczna aplikacja na GitHub Pages — dostępna bez
+              instalacji, bez backendu, bez kosztów serwera. Gotowa do pokazania
+              każdemu z przeglądarką.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <div class="divider"></div>
+
+      <!-- ===== SEKCJA 3 — CO SIĘ NIE UDAŁO ===== -->
+      <section class="section" id="nieudalo">
+        <div class="section-head">
+          <span class="section-num">03</span>
+          <div>
+            <h2 class="section-title">
+              Co się <span class="accent">nie udało</span>
+            </h2>
+            <p class="section-desc">
+              Problemy techniczne i procesowe, które ograniczyły projekt lub
+              pozostały nierozwiązane.
+            </p>
+          </div>
+        </div>
+
+        <h3
+          style="
+            font-family: Syne, sans-serif;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            margin-top: 0.5rem;
+            color: var(--ink-soft);
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 0.15em;
+          "
+        >
+          Problemy techniczne
+        </h3>
+        <div class="card-grid" style="margin-bottom: 1.8rem">
+          <div class="card">
+            <span class="card-tag nieudalo">Bug krytyczny</span>
+            <div class="card-icon rose">⚡</div>
+            <h3>Skok z 38 do 100 lat</h3>
+            <p>
+              Gra automatycznie skipuje do śmierci po 38. roku życia — brakuje
+              wydarzeń dla przedziału 40–70 lat. Istniejące wydarzenia w Erze
+              III są zablokowane za flagami ścieżki psychopaty/chirurga. Dla
+              "normalnej" postaci gra urywa się w połowie życia.
+            </p>
+          </div>
+          <div class="card">
+            <span class="card-tag nieudalo">Martwy kod</span>
+            <div class="card-icon rose">💀</div>
+            <h3>
+              <code
+                style="
+                  font-family:
+                    Space Mono,
+                    monospace;
+                  font-size: 0.85em;
+                "
+                >shouldTriggerCrisis()</code
+              >
+              — nieużywana
+            </h3>
+            <p>
+              Funkcja implementująca system kryzysów istnieje w
+              <code
+                style="
+                  font-family:
+                    Space Mono,
+                    monospace;
+                  font-size: 0.82em;
+                "
+                >death.ts</code
+              >, ale nigdy nie jest wywoływana. System który miał być istotną
+              mechaniką przeżycia w ogóle nie działa — brakuje też odpowiednich
+              eventów kryzysowych.
+            </p>
+          </div>
+        </div>
+
+        <h3
+          style="
+            font-family: Syne, sans-serif;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            color: var(--ink-soft);
+            font-weight: 800;
+            letter-spacing: 0.15em;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+          "
+        >
+          Problemy procesowe
+        </h3>
+        <div class="card-grid">
+          <div class="card">
+            <span class="card-tag nieudalo">Proces</span>
+            <div class="card-icon rose">📄</div>
+            <h3>Brak sztywnego planu na starcie</h3>
+            <p>
+              PDF z marca 2026 był konceptem powstałym <em>w trakcie</em> pracy,
+              nie zatwierdzonym przez wszystkich dokumentem specyfikacji. Każdy
+              członek zespołu pracował z nieco innym wyobrażeniem finalnego
+              produktu.
+            </p>
+          </div>
+          <div class="card">
+            <span class="card-tag nieudalo">Content</span>
+            <div class="card-icon rose">✍️</div>
+            <h3>Brak wytycznych do treści</h3>
+            <p>
+              Eventy pisano bez content bible — bez granic tematycznych, tonu i
+              systemu wartości. Efekt: skrajne treści i nierówna jakość
+              materiału; część wymagała przepisania lub odrzucenia.
+            </p>
+          </div>
+          <div class="card">
+            <span class="card-tag nieudalo">Architektura</span>
+            <div class="card-icon rose">🏗️</div>
+            <h3>System wartości ustalony za późno</h3>
+            <p>
+              Flagi i zasoby jako mechanizm bramkowania wydarzeń zostały
+              zaprojektowane <em>po</em> napisaniu pierwszych eventów. Część
+              contentu była niespójna z systemem i wymagała odrzucenia.
+            </p>
+          </div>
+          <div class="card">
+            <span class="card-tag nieudalo">QA</span>
+            <div class="card-icon rose">🧪</div>
+            <h3>Brak regularnych playtestów</h3>
+            <p>
+              Playtest nie był regularnym elementem sprintu. Krytyczny błąd
+              (skok do 100 lat) pozostawał w kodzie przez dłuższy czas, zamiast
+              zostać wykryty tydzień po wystąpieniu.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <div class="divider"></div>
+
+      <!-- ===== SEKCJA 4 — DIAGNOZA: CHAOS ===== -->
+      <section class="section" id="fundament">
+        <div class="section-head">
+          <span class="section-num">04</span>
+          <div>
+            <h2 class="section-title">
+              Diagnoza:
+              <span class="accent"
+                >za dużo pomysłów,<br />za mało fundamentów</span
+              >
+            </h2>
+            <p class="section-desc">
+              Najważniejszy pojedynczy błąd projektu — nie brak pracy, lecz brak
+              kolejności.<br />Ruszono od burzy pomysłów zamiast od
+              zatwierdzonego fundamentu.
+            </p>
+          </div>
+        </div>
+
+        <!-- Pull quote -->
+        <div class="pull-quote">
+          <div class="pull-quote-inner">
+            <span class="pull-quote-label">Diagnoza główna</span>
+            <q
+              >Projekt ruszył od chaosu pomysłów.<br />Chaos nie ma fundamentu —
+              ma tylko inercję.</q
+            >
+            <p class="pull-quote-sub">
+              Nieskończony etap burzy mózgów → brak zatwierdzonej decyzji →
+              każdy z innym wyobrażeniem gry<br />
+              → implementacja i content tworzone bez wspólnej specyfikacji →
+              część pracy wyrzucona.
+            </p>
+          </div>
+        </div>
+
+        <!-- Wizualny kontrast: CHAOS vs FUNDAMENT -->
+        <div class="contrast-viz">
+          <!-- Lewa: chaos -->
+          <div class="viz-panel">
+            <div class="viz-panel-label" style="color: var(--rose)">
+              ❌ &nbsp;Jak zaczęliśmy
+            </div>
+            <div class="chaos-field">
+              <div
+                class="chaos-card"
+                style="
+                  background: var(--rose);
+                  color: var(--canvas);
+                  top: 8px;
+                  left: 18px;
+                  transform: rotate(-8deg);
+                "
+              >
+                Animacja flip
+              </div>
+              <div
+                class="chaos-card"
+                style="
+                  background: var(--lime);
+                  top: 18px;
+                  left: 120px;
+                  transform: rotate(5deg);
+                "
+              >
+                Wielka Piątka
+              </div>
+              <div
+                class="chaos-card"
+                style="
+                  background: var(--aqua);
+                  top: 60px;
+                  left: 8px;
+                  transform: rotate(3deg);
+                "
+              >
+                Głosy AI
+              </div>
+              <div
+                class="chaos-card"
+                style="
+                  background: var(--blush);
+                  top: 55px;
+                  left: 100px;
+                  transform: rotate(-11deg);
+                "
+              >
+                Kora Przed­czołowa
+              </div>
+              <div
+                class="chaos-card"
+                style="
+                  background: var(--sunset);
+                  color: var(--canvas);
+                  top: 108px;
+                  left: 25px;
+                  transform: rotate(7deg);
+                "
+              >
+                Wzór śmierci
+              </div>
+              <div
+                class="chaos-card"
+                style="
+                  background: var(--sky);
+                  color: var(--canvas);
+                  top: 100px;
+                  left: 130px;
+                  transform: rotate(-4deg);
+                "
+              >
+                Efekty cienia
+              </div>
+              <div
+                class="chaos-card"
+                style="
+                  background: var(--lime);
+                  top: 158px;
+                  left: 10px;
+                  transform: rotate(-6deg);
+                "
+              >
+                Archetypy
+              </div>
+              <div
+                class="chaos-card"
+                style="
+                  background: var(--blush);
+                  top: 150px;
+                  left: 115px;
+                  transform: rotate(9deg);
+                "
+              >
+                System flag
+              </div>
+              <div
+                class="chaos-card"
+                style="
+                  background: var(--canvas);
+                  top: 195px;
+                  left: 50px;
+                  transform: rotate(-3deg);
+                  border-color: var(--ink-muted);
+                  color: var(--ink-muted);
+                "
+              >
+                ...i więcej
+              </div>
+            </div>
+            <p class="chaos-note">
+              ∞ burza mózgów → brak decyzji → każdy z innym wyobrażeniem gry
+            </p>
+          </div>
+
+          <!-- Środek: VS -->
+          <div class="viz-vs">VS</div>
+
+          <!-- Prawa: fundament -->
+          <div class="viz-panel" style="background: rgba(34, 160, 83, 0.04)">
+            <div class="viz-panel-label" style="color: #22a053">
+              ✅ &nbsp;Jak powinno być
+            </div>
+            <div class="foundation-stack">
+              <!-- Na dole najszerszy — fundament -->
+              <div
+                class="stack-block"
+                style="
+                  background: var(--ink);
+                  color: var(--canvas);
+                  padding: 0.7rem 0.8rem;
+                  font-size: 0.65rem;
+                "
+              >
+                Dokument wizji<br /><span style="font-weight: 400; opacity: 0.7"
+                  >zatwierdzony przez wszystkich</span
+                >
+              </div>
+              <div
+                class="stack-block"
+                style="
+                  background: var(--sky);
+                  color: var(--canvas);
+                  margin: 0 1.5rem;
+                "
+              >
+                Core mechanics<br /><span style="font-weight: 400; opacity: 0.7"
+                  >zamrożone</span
+                >
+              </div>
+              <div
+                style="
+                  display: grid;
+                  grid-template-columns: 1fr 1fr;
+                  gap: 0.35rem;
+                  margin: 0 2.5rem;
+                "
+              >
+                <div class="stack-block" style="background: var(--lime)">
+                  Funkcja A
+                </div>
+                <div class="stack-block" style="background: var(--aqua)">
+                  Funkcja B
+                </div>
+              </div>
+              <div
+                style="
+                  display: grid;
+                  grid-template-columns: 1fr 1fr 1fr;
+                  gap: 0.35rem;
+                  margin: 0 1rem;
+                "
+              >
+                <div
+                  class="stack-block"
+                  style="
+                    background: var(--blush);
+                    font-size: 0.55rem;
+                    padding: 0.35rem 0.3rem;
+                  "
+                >
+                  Feature+
+                </div>
+                <div
+                  class="stack-block"
+                  style="
+                    background: var(--blush);
+                    font-size: 0.55rem;
+                    padding: 0.35rem 0.3rem;
+                  "
+                >
+                  Feature+
+                </div>
+                <div
+                  class="stack-block"
+                  style="
+                    background: var(--blush);
+                    font-size: 0.55rem;
+                    padding: 0.35rem 0.3rem;
+                  "
+                >
+                  Feature+
+                </div>
+              </div>
+            </div>
+            <p class="stack-arrow">
+              fundament zamrożony → nowe funkcje dobudowywane na górze
+            </p>
+          </div>
+        </div>
+
+        <!-- Timeline: co naprawdę się stało -->
+        <p
+          style="
+            font-family: &quot;Space Mono&quot;, monospace;
+            font-size: 0.6rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+            margin-bottom: 0.5rem;
+          "
+        >
+          Co naprawdę się stało — faza po fazie
+        </p>
+        <div class="timeline">
+          <div class="tl-step tl-bad">
+            <span class="tl-period">Luty / marzec</span>
+            <div class="tl-title">Nieskończona burza mózgów</div>
+            <p class="tl-desc">
+              Każdy proponuje. Nikt nie decyduje. Lista pomysłów rośnie, żaden
+              nie jest zatwierdzony.
+            </p>
+          </div>
+          <div class="tl-step tl-warn">
+            <span class="tl-period">Marzec</span>
+            <div class="tl-title">Dokument koncepcyjny</div>
+            <p class="tl-desc">
+              Wartościowy — ale powstały w trakcie, nie przed. Niezatwierdzony
+              przez wszystkich.
+            </p>
+          </div>
+          <div class="tl-step tl-warn">
+            <span class="tl-period">Marzec – kwiecień</span>
+            <div class="tl-title">Równoległa implementacja</div>
+            <p class="tl-desc">
+              Kod i content pisane bez wspólnej specyfikacji. Flagi
+              zaprojektowane po pierwszych eventach.
+            </p>
+          </div>
+          <div class="tl-step tl-bad">
+            <span class="tl-period">Maj</span>
+            <div class="tl-title">Konsekwencje</div>
+            <p class="tl-desc">
+              Content odrzucony. Skok do 100 lat. Martwy kod. Postaci Karoliny
+              bez wdrożenia.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <div class="divider"></div>
+
+      <!-- ===== SEKCJA 5 — OPINIE ZESPOŁU ===== -->
+      <section class="section" id="opinie">
+        <div class="section-head">
+          <span class="section-num">05</span>
+          <div>
+            <h2 class="section-title">
+              Opinie
+              <span class="accent" style="color: var(--sky)">zespołu</span>
+            </h2>
+            <p class="section-desc">
+              Refleksje zebrane od każdego z członków zespołu. Bez cenzury, bez
+              komentarza oceniającego.
+            </p>
+          </div>
+        </div>
+
+        <div class="person-grid">
+          <div class="person-card">
+            <div
+              class="person-header"
+              style="background: rgba(248, 201, 221, 0.4)"
+            >
+              <div class="person-avatar" style="background: var(--blush)">
+                K
+              </div>
+              <div>
+                <div class="person-name">Karolina</div>
+                <div
+                  style="
+                    font-family:
+                      Space Mono,
+                      monospace;
+                    font-size: 0.6rem;
+                    letter-spacing: 0.1em;
+                    text-transform: uppercase;
+                    color: var(--ink-muted);
+                    margin-top: 2px;
+                  "
+                >
+                  Narracja · Postaci
+                </div>
+              </div>
+            </div>
+            <div class="person-body">
+              <strong>Co ceni w projekcie:</strong> Śmieszne opisy narracyjne
+              jako główna wartość projektu. Pozytywnie ocenia uwzględnienie
+              struktur mózgu jako mechaniki rozgrywki.<br /><br />
+              <strong>Główna frustracja:</strong> Postaci, nad którymi pracowała
+              znaczny czas, nie zostały wdrożone do finalnej gry.
+            </div>
+          </div>
+
+          <div class="person-card">
+            <div
+              class="person-header"
+              style="background: rgba(205, 214, 41, 0.25)"
+            >
+              <div class="person-avatar" style="background: var(--lime)">M</div>
+              <div>
+                <div class="person-name">Mateusz</div>
+                <div
+                  style="
+                    font-family:
+                      Space Mono,
+                      monospace;
+                    font-size: 0.6rem;
+                    letter-spacing: 0.1em;
+                    text-transform: uppercase;
+                    color: var(--ink-muted);
+                    margin-top: 2px;
+                  "
+                >
+                  Koncepcja · Pomysły
+                </div>
+              </div>
+            </div>
+            <div class="person-body">
+              <strong>Główny problem org.:</strong> Brak spójnego planu i
+              nieskończony etap burzy mózgów.<br /><br />
+              <strong>Samoocena:</strong> Niskie zaangażowanie poza zajęciami,
+              sceptycyzm wobec narzędzi AI, tendencja do szybkiego zasypywania
+              zespołu wieloma równoległymi pomysłami — zakładając, że wszyscy są
+              na tym samym poziomie zaznajomienia z tematem.
+            </div>
+          </div>
+
+          <div class="person-card">
+            <div
+              class="person-header"
+              style="background: rgba(85, 104, 175, 0.15)"
+            >
+              <div
+                class="person-avatar"
+                style="background: var(--sky); color: var(--canvas)"
+              >
+                Ka
+              </div>
+              <div>
+                <div class="person-name">Kamil</div>
+                <div
+                  style="
+                    font-family:
+                      Space Mono,
+                      monospace;
+                    font-size: 0.6rem;
+                    letter-spacing: 0.1em;
+                    text-transform: uppercase;
+                    color: var(--ink-muted);
+                    margin-top: 2px;
+                  "
+                >
+                  Krytyczna analiza · Mechaniki
+                </div>
+              </div>
+            </div>
+            <div class="person-body">
+              <strong>Błąd krytyczny (nienaprawialny):</strong> Brak sztywnego
+              planu — wymaga "rozpoczęcia od zera".<br /><br />
+              <strong>Błędy naprawialne:</strong> brak bibliografii contentowej,
+              zbyt późne ustalenie systemu wartości, brak testów od początku.<br /><br />
+              <strong>Uwaga merytoryczna:</strong> Wielka Piątka nie jest
+              optymalnym systemem do mechanicznego bramkowania decyzji postaci.
+              Wskazuje też na trudności komunikacyjne wynikające z
+              alternatywnego profilu teorii umysłu.
+            </div>
+          </div>
+
+          <div class="person-card">
+            <div
+              class="person-header"
+              style="background: rgba(206, 234, 238, 0.5)"
+            >
+              <div class="person-avatar" style="background: var(--aqua)">
+                Ko
+              </div>
+              <div>
+                <div class="person-name">Kornelia</div>
+                <div
+                  style="
+                    font-family:
+                      Space Mono,
+                      monospace;
+                    font-size: 0.6rem;
+                    letter-spacing: 0.1em;
+                    text-transform: uppercase;
+                    color: var(--ink-muted);
+                    margin-top: 2px;
+                  "
+                >
+                  Treść · Implementacja
+                </div>
+              </div>
+            </div>
+            <div class="person-body">
+              <strong>Główne wyzwanie:</strong> Limity narzędzi AI oraz trudność
+              z odnalezieniem się w podziale zadań i wizji projektu.<br /><br />
+              <strong>Efekt:</strong> Czas spędzony na zadaniach, które okazały
+              się niepotrzebne lub wymagały całkowitego przepisania.
+            </div>
+          </div>
+
+          <div class="person-card" style="grid-column: 1 / -1">
+            <div
+              class="person-header"
+              style="background: rgba(236, 23, 99, 0.1)"
+            >
+              <div
+                class="person-avatar"
+                style="background: var(--rose); color: var(--canvas)"
+              >
+                P
+              </div>
+              <div>
+                <div class="person-name">Piotr — lider projektu</div>
+                <div
+                  style="
+                    font-family:
+                      Space Mono,
+                      monospace;
+                    font-size: 0.6rem;
+                    letter-spacing: 0.1em;
+                    text-transform: uppercase;
+                    color: var(--ink-muted);
+                    margin-top: 2px;
+                  "
+                >
+                  Architektura · Implementacja · Zarządzanie
+                </div>
+              </div>
+            </div>
+            <div
+              class="person-body"
+              style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem"
+            >
+              <div>
+                <strong>Główne wyzwanie lidera:</strong> Zgodził się na projekt
+                który nie angażował go w pełni, co utrudniało motywowanie
+                zespołu i podejmowanie decyzji scope'owych.
+              </div>
+              <div>
+                <strong>Kluczowa nauka:</strong> Gra narracyjna tego typu wymaga
+                bardzo wysokiej jakości tekstów powiązanych na wielu poziomach.
+                AI przy dużym kontekście szybko traci spójność i generuje "AI
+                slop". Projekt nauczył zarządzania kontekstem przy pracy z LLM
+                oraz znaczenia planowania przed implementacją.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="divider"></div>
+
+      <!-- ===== SEKCJA 6 — ANALIZA PRZYCZYN ===== -->
+      <section class="section" id="analiza">
+        <div class="section-head">
+          <span class="section-num">06</span>
+          <div>
+            <h2 class="section-title">
+              Analiza <span class="accent">przyczyn</span>
+            </h2>
+            <p class="section-desc">
+              Problemy projektu układają się w trzy powiązane warstwy — od
+              strategicznej do operacyjnej.
+            </p>
+          </div>
+        </div>
+
+        <div class="layer-stack">
+          <div class="layer strategic">
+            <div class="layer-label" style="color: var(--rose)">
+              Warstwa strategiczna · Wizja
+            </div>
+            <h3>Brak jednego, zatwierdzonego dokumentu wizji</h3>
+            <p>
+              Nigdy nie powstał jeden dokument wizji zatwierdzony przez cały
+              zespół. Dokument z marca 2026 był wynikiem ewoluującego procesu —
+              wartościowym konceptem, ale nie formalną specyfikacją. Każdy z
+              członków zespołu miał inny obraz finalnego produktu, co prowadziło
+              do rozbieżnych priorytetów i trudności w ocenie co jest
+              "skończone".
+            </p>
+            <span class="layer-arrow">↓</span>
+          </div>
+          <div class="layer tactical">
+            <div class="layer-label" style="color: var(--sky)">
+              Warstwa taktyczna · Proces
+            </div>
+            <h3>Brak definition of done, backlogu i regularnych playtestów</h3>
+            <p>
+              Projekt nie miał harmonogramu sprintów ani backlogu z
+              priorytetami. Content (wydarzenia) był pisany bez wytycznych —
+              brakowało zarówno granic tematycznych jak i technicznej
+              specyfikacji (jakie flagi event może ustawiać, jakie statystyki
+              zmieniać). Część pracy okazała się niespójna z systemem i wymagała
+              odrzucenia.
+            </p>
+            <span class="layer-arrow">↓</span>
+          </div>
+          <div class="layer operational">
+            <div class="layer-label" style="color: #7a8a00">
+              Warstwa operacyjna · Narzędzia i zasoby
+            </div>
+            <h3>Iluzja AI — przekonanie bez podstaw</h3>
+            <p>
+              Projekt padł ofiarą przekonania, że narzędzia generatywne pozwolą
+              szybko wyprodukować wysokiej jakości, spójny content bez głębszego
+              planowania. W praktyce: LLM generujący narrację traci koherencję
+              gdy zależności (50+ flag, 5 statystyk, 5 er, różne ścieżki
+              fabularne) wykraczają poza jego okno kontekstowe. Gra narracyjna
+              wymaga wewnętrznie spójnego świata — AI może pomagać w generowaniu
+              tekstu, ale nie zastąpi architektury danych. Dodatkowym czynnikiem
+              było zróżnicowane zaangażowanie i znajomość narzędzi w zespole.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <div class="divider"></div>
+
+      <!-- ===== SEKCJA 7 — WNIOSKI ===== -->
+      <section class="section" id="wnioski">
+        <div class="section-head">
+          <span class="section-num">07</span>
+          <div>
+            <h2 class="section-title">
+              Wnioski
+              <span class="accent" style="color: var(--sky)"
+                >na przyszłość</span
+              >
+            </h2>
+            <p class="section-desc">
+              7 konkretnych zasad, które powinny obowiązywać od pierwszego dnia
+              kolejnego projektu.
+            </p>
+          </div>
+        </div>
+
+        <div class="lesson-list">
+          <div class="lesson">
+            <div class="lesson-num">1</div>
+            <div class="lesson-body">
+              <strong>Dokument wizji jako warunek wstępny</strong>
+              <p>
+                Przed jakimkolwiek kodem: jedna strona opisująca co robi gra,
+                dla kogo i jak wygląda jedno pełne przejście. Zatwierdzona przez
+                wszystkich — nie "do wglądu", ale podpisana.
+              </p>
+            </div>
+          </div>
+          <div class="lesson">
+            <div class="lesson-num">2</div>
+            <div class="lesson-body">
+              <strong>Content bible przed contentem</strong>
+              <p>
+                Wytyczne tematyczne, lista dozwolonych mechanik i ton narracyjny
+                muszą istnieć zanim ktokolwiek zacznie pisać pierwsze
+                wydarzenie.
+              </p>
+            </div>
+          </div>
+          <div class="lesson">
+            <div class="lesson-num">3</div>
+            <div class="lesson-body">
+              <strong>Architektura danych jako dzień zerowy</strong>
+              <p>
+                Flagi, zasoby i statystyki — ich definicje i zależności — muszą
+                być zaprojektowane i zamrożone przed pisaniem jakiegokolwiek
+                eventu. Nie odwrotnie.
+              </p>
+            </div>
+          </div>
+          <div class="lesson">
+            <div class="lesson-num">4</div>
+            <div class="lesson-body">
+              <strong>Playtest jako rytuał sprintu</strong>
+              <p>
+                Każdy sprint kończy się przejściem przez grę od początku do
+                końca — nawet jeśli kończy się losowo za 5 minut. Błędy
+                systemowe (jak skok do 100 lat) powinny być wykrywane tydzień po
+                wystąpieniu, nie na koniec projektu.
+              </p>
+            </div>
+          </div>
+          <div class="lesson">
+            <div class="lesson-num">5</div>
+            <div class="lesson-body">
+              <strong>AI jako warstwa, nie fundament</strong>
+              <p>
+                Przy projektach narracyjnych z rozbudowaną logiką stanową:
+                najpierw architektura danych i testy logiki, potem AI jako
+                element generujący tekst na podstawie dobrze zdefiniowanych
+                zmiennych. Nie odwrotnie.
+              </p>
+            </div>
+          </div>
+          <div class="lesson">
+            <div class="lesson-num">6</div>
+            <div class="lesson-body">
+              <strong>Scope jest wyborem</strong>
+              <p>
+                Lepiej 15 wysokiej jakości wydarzeń obejmujących pełne 100 lat
+                życia niż 80 zróżnicowanych jakościowo eventów kończących się w
+                wieku 38 lat.
+              </p>
+            </div>
+          </div>
+          <div class="lesson">
+            <div class="lesson-num">7</div>
+            <div class="lesson-body">
+              <strong>Rola lidera wymaga zaangażowania w projekt</strong>
+              <p>
+                Lider który nie jest przekonany do pomysłu ma trudności z
+                motywowaniem zespołu i podejmowaniem decyzji scope'owych. Wybór
+                projektu powinien uwzględniać zaangażowanie osoby która go
+                prowadzi.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== FOOTER ===== -->
+      <footer class="footer">
+        <span class="brand">Kogni-żyćko</span>
+        <p>Dokument przygotowany przez zespół Kogni-żyćko · maj 2026</p>
+        <p>Piotr · Karolina · Mateusz · Kamil · Kornelia</p>
+        <p style="margin-top: 0.8rem">
+          Dokument wewnętrzny — do użytku wewnętrznego
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>
